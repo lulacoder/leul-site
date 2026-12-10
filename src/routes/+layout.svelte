@@ -15,6 +15,7 @@
 	import Navbar from '#lib/components/Navbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import ChatWidget from '#lib/components/ChatWidget.svelte';
+	import ResumeDialog from '#lib/components/ResumeDialog.svelte';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -106,3 +107,4 @@
 </div>
 
 <ChatWidget />
+<ResumeDialog />

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { openResume } from '#lib/resume.js';
+
 	let { text }: { text: string } = $props();
 
 	/** Makes supplied HTTPS and portfolio links clickable while keeping all text escaped. */
@@ -13,7 +15,7 @@
 
 {#each linkParts(text) as part}
 	{#if part.href}
-		<a href={part.href} target={part.href.startsWith('https://') ? '_blank' : undefined} rel="noopener noreferrer">{part.text}</a>
+		<a href={part.href} onclick={part.href === '/resume.pdf' ? openResume : undefined} aria-haspopup={part.href === '/resume.pdf' ? 'dialog' : undefined} target={part.href.startsWith('https://') ? '_blank' : undefined} rel="noopener noreferrer">{part.text}</a>
 	{:else}{part.text}{/if}
 {/each}
 

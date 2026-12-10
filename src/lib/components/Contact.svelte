@@ -1,9 +1,10 @@
 <script lang="ts">
 	import ScrollFade from './ScrollFade.svelte';
-	import { Mail, Download, Send, Loader2, CheckCircle2, AlertCircle, Copy, Check, ArrowUpRight, Sparkles } from '@lucide/svelte';
+	import { Mail, FileText, Send, Loader2, CheckCircle2, AlertCircle, Copy, Check, ArrowUpRight, Sparkles } from '@lucide/svelte';
 	import GithubIcon from './icons/GithubIcon.svelte';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { OPEN_CHAT_EVENT } from '#lib/chat-events.js';
+	import { openResume } from '#lib/resume.js';
 
 	const EMAIL = 'leultesfaye0755@gmail.com';
 	const GITHUB = 'https://github.com/lulacoder';
@@ -101,10 +102,10 @@
 					</a>
 				</li>
 				<li class="channel">
-					<a href="/resume.pdf" download="Leul_Tesfaye_Resume.pdf" class="channel-link">
-						<span class="channel-icon"><Download size={16} /></span>
+					<a href="/resume.pdf" onclick={openResume} aria-haspopup="dialog" class="channel-link">
+						<span class="channel-icon"><FileText size={16} /></span>
 						<span class="channel-text"><span class="channel-name">Résumé</span><span class="channel-detail">PDF, one page</span></span>
-						<span class="channel-arrow"><Download size={14} /></span>
+						<span class="channel-arrow"><ArrowUpRight size={14} /></span>
 					</a>
 				</li>
 				<li class="channel">

@@ -38,7 +38,8 @@
     "@tanstack/ai-gemini": "^0.34.2",
     "@tanstack/ai-svelte": "^0.24.4",
     "@ui-sdk/core": "^0.1.0-beta.1",
-    "@ui-sdk/svelte": "^0.1.0-beta.1"
+    "@ui-sdk/svelte": "^0.1.0-beta.1",
+    "pdfjs-dist": "^6.5.438"
   },
   "imports": {
     "#lib/*": "./src/lib/*"

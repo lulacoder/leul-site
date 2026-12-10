@@ -69,6 +69,8 @@ static/
 
 Edit `docs/resume.html` and run `node scripts/gen-resume.cjs` with Chrome installed to regenerate `static/resume.pdf`. Set `CHROME_PATH` for a custom Chrome installation.
 
+Résumé links open a preview overlay with zoom and download controls. The preview renders `static/resume.pdf` directly with PDF.js, loaded only when the overlay opens, so no separate preview image needs updating.
+
 ## Editing project data
 
 All project content lives in [`src/lib/projects.ts`](src/lib/projects.ts).

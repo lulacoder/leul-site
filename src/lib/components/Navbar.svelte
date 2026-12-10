@@ -2,9 +2,10 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
-	import { X, Download, Sun, Moon, ArrowUpRight } from '@lucide/svelte';
+	import { X, FileText, Sun, Moon, ArrowUpRight } from '@lucide/svelte';
 	import GithubIcon from './icons/GithubIcon.svelte';
 	import { navScroll } from '#lib/scroll.svelte.js';
+	import { openResume } from '#lib/resume.js';
 
 	let {
 		theme,
@@ -179,8 +180,8 @@
 					<span class="theme-icon theme-icon--moon"><Moon size={16} /></span>
 					<span class="theme-icon theme-icon--sun"><Sun size={16} /></span>
 				</button>
-				<a href="/resume.pdf" download="Leul_Tesfaye_Resume.pdf" class="cta">
-					<Download size={14} />
+				<a href="/resume.pdf" onclick={openResume} aria-haspopup="dialog" class="cta">
+					<FileText size={14} />
 					Résumé
 				</a>
 			</div>
@@ -197,6 +198,7 @@
 	>
 		<button
 			type="button"
+			id="mobile-menu-trigger"
 			class="island-bar"
 			onclick={() => (menuOpen = !menuOpen)}
 			aria-expanded={menuOpen}
@@ -251,8 +253,8 @@
 				</li>
 			</ul>
 			<div class="island-foot" style="--i: 6">
-				<a href="/resume.pdf" download="Leul_Tesfaye_Resume.pdf" class="cta island-cta">
-					<Download size={15} />
+				<a href="/resume.pdf" aria-haspopup="dialog" onclick={(event) => { if (openResume(event, document.getElementById('mobile-menu-trigger'))) menuOpen = false; }} class="cta island-cta">
+					<FileText size={15} />
 					Résumé
 				</a>
 				<a href={GITHUB} target="_blank" rel="noopener noreferrer" class="tile tile--github">
