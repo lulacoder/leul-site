@@ -2,6 +2,7 @@
 	import { Monitor, Smartphone, Server, Database, KeyRound, CreditCard, Layers, Radio, Workflow, Globe, FilePenLine, Play,
 		Wallet, HardDrive, History, CalendarCheck, Timer, MapPin, Search, Bell, HardHat, Compass, Ticket, ShieldCheck, Radar } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import SystemDevice from './SystemDevice.svelte';
 	import type { Component } from 'svelte';
 	import type { CaseStudy, Owner } from '#lib/case-studies.js';
 
@@ -58,6 +59,7 @@
 	let paths = $state<{ key: string; d: string; label: string; x: number; y: number }[]>([]);
 
 
+	const rows = $derived(Math.max(...architecture.nodes.map(node => node.row)));
 	const owners = $derived([...new Set(architecture.nodes.map((node) => node.owner))]);
 
 	type Box = { x: number; y: number; w: number; h: number };
@@ -118,7 +120,7 @@
 </script>
 
 <figure class="diagram" aria-label="{architecture.title} architecture diagram">
-	<div bind:this={container} class="diagram-canvas" class:dense={architecture.columns > 3} style="--columns: {architecture.columns}">
+	<div bind:this={container} class="diagram-canvas" class:dense={architecture.columns > 3} class:compact-flow={architecture.nodes.length <= 3} style="--columns: {architecture.columns}; --rows: {rows}">
 		<svg class="edges" width={size.width} height={size.height} aria-hidden="true">
 			<defs>
 				<marker id="flow-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
@@ -138,19 +140,19 @@
 				{/if}
 			{/each}
 		</svg>
-		{#each paths.filter(path => litEdges.includes(path.key)) as path (path.key)}
+		{#each paths.filter(path => !selected && litEdges.includes(path.key)) as path (path.key)}
 			<span class="edge-label" style="left:{path.x}px;top:{path.y}px">{path.label}</span>
 		{/each}
 		{#each architecture.nodes as node (node.id)}
 			{@const Icon = icons[node.id] ?? Server}
-			<button type="button" class="node owner-{node.owner}" class:lit={litNodes.includes(node.id)}
+			<button type="button" class="node" class:lit={litNodes.includes(node.id)}
 				data-node={node.id} aria-pressed={selected === node.id} onclick={() => onselect(node.id)}
 				aria-label="Inspect {node.label}, {node.detail}, {ownerLabel[node.owner]}"
-				style="grid-column:{node.col};grid-row:{node.row}">
-				<Icon size={20} strokeWidth={1.5}/>
+				style="--col:{node.col};--row:{node.row}">
+				<SystemDevice id={node.id} {Icon}/>
 				<span class="node-label">{node.label}</span>
 				<span class="node-detail">{node.detail}</span>
-				<span class="lamp" aria-hidden="true"></span>
+				<span class="ownership swatch owner-{node.owner}" aria-hidden="true"></span>
 				{#if !selected && !activeEdges.length && activeNodes.includes(node.id)}
 					<span class="operation" style="transform:scaleX({progress})"></span>
 				{/if}
@@ -191,38 +193,42 @@
 	.edge-label { position: absolute; z-index: 1; transform: translate(-50%, -135%); white-space: nowrap;
 		color: var(--cs-accent); background: var(--color-panel); padding: 0 3px; font: 0.66rem/1.4 var(--font-mono); }
 	.node {
-		position: relative; display: grid; justify-items: start; align-content: center; text-align: left;
-		gap: 0.25rem; min-width: 0; padding: clamp(.65rem, 1.8cqi, 1.15rem); border-radius: .7rem;
-		border: 1px solid var(--color-line); background: var(--color-panel); color: var(--color-muted);
-		cursor: pointer; transition: transform 180ms var(--motion-ease-out);
+		position: relative; display: grid; justify-items: center; align-content: center; text-align: center;
+		grid-column: var(--col); grid-row: var(--row); min-width: 0; width: 100%; padding: .45rem .35rem .65rem; gap: .12rem; border-radius: .45rem;
+		border: 1px solid color-mix(in srgb, var(--color-muted) 38%, var(--color-panel));
+		background: var(--color-canvas); color: var(--color-muted);
+		box-shadow: 0 3px 0 var(--color-line); cursor: pointer;
+		transition: color 180ms, border-color 180ms, background-color 180ms;
 	}
-	.node.owner-team { border-style: dashed; }
-	.node.owner-mine { border-bottom-width: 3px; }
-	.node.lit { border-color: color-mix(in srgb, var(--cs-accent) 70%, var(--color-line));
-		background: linear-gradient(125deg, color-mix(in srgb, var(--cs-accent) 12%, var(--color-panel)), var(--color-panel) 85%);
-		color: var(--cs-accent); box-shadow: 0 5px 20px -14px var(--cs-accent); }
+	.compact-flow { --device-size: clamp(5rem, 12cqi, 8rem); }
+	.node.lit, .node[aria-pressed="true"] {
+		color: var(--cs-accent); border-color: currentColor;
+		background: color-mix(in srgb, var(--cs-accent) 5%, var(--color-canvas));
+		box-shadow: 0 3px 0 color-mix(in srgb, var(--cs-accent) 70%, var(--color-line));
+	}
 	.node:focus-visible, .node[aria-pressed="true"] { outline: 2px solid var(--cs-accent); outline-offset: 3px; }
-	@media (hover:hover) { .node:hover { transform: translateY(-2px); } }
-	.node-label { margin-top: .25rem; font: 600 clamp(.8rem, 2.2cqi, 1.1rem)/1.15 var(--font-display); color: var(--color-ink); }
-	.node-detail { color: var(--color-muted); font-size: .75rem; line-height: 1.3; }
-	.lamp { position: absolute; top: .65rem; right: .65rem; width: 5px; height: 5px; border-radius: 50%; background: var(--color-line); }
-	.lit .lamp { background: var(--cs-accent); box-shadow: 0 0 8px var(--cs-accent); }
+	@media (hover:hover) { .node:hover { border-color: var(--cs-accent); color: var(--cs-accent); } }
+	.node-label { font: 600 clamp(.8rem, 2.2cqi, 1.1rem)/1.15 var(--font-display); color: var(--color-ink); }
+	.node-detail { color: var(--color-muted); font: .68rem/1.35 var(--font-mono); }
+	.ownership { position: absolute; top: .55rem; right: .55rem; }
 	.operation { position: absolute; inset: auto .65rem 4px; height: 2px; background: var(--cs-accent); transform-origin: left; }
 	.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin-top: 1rem; color: var(--color-muted); font: .65rem/1.4 var(--font-mono); }
 	.legend-item { display: flex; align-items: center; gap: .4rem; }
-	.swatch { width: 12px; height: 8px; border: 1px solid currentColor; border-radius: 2px; }
-	.swatch.owner-mine { border-bottom-width: 3px; }
-	.swatch.owner-team { border-style: dashed; }
+	.swatch { display: inline-block; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; }
+	.swatch.owner-mine { background: currentColor; }
+	.swatch.owner-team { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 	@container (max-width: 540px) {
 		.diagram-canvas { column-gap: clamp(.8rem, 5cqi, 1.6rem); padding-inline: 0; }
 		.node { padding: .6rem .35rem; justify-items: center; text-align: center; }
 		.node-detail, .edge-label { display: none; }
-		.lamp { right: .35rem; top: .35rem; }
+		.ownership { right: .3rem; top: .3rem; width: 6px; height: 6px; }
+		.node { --device-size: min(100%, 3.75rem); }
 		.node-label { overflow-wrap: anywhere; }
-		/* Four columns leave about 70px per node on a phone, so keep whole words on one line. */
-		.dense { column-gap: clamp(.5rem, 3cqi, 1rem); }
-		.dense .node { padding-inline: .2rem; }
-		.dense .node-label { font-size: clamp(.62rem, 3.3cqi, .8rem); overflow-wrap: normal; hyphens: auto; }
+		/* Read wide pipelines from top to bottom on phones. Connectors use the measured positions. */
+		.dense { grid-template-columns: repeat(var(--rows), minmax(0, 1fr)); gap: 1.5rem .95rem; }
+		.dense .node { grid-column: var(--row); grid-row: var(--col); }
+		.dense .node-label { font-size: .76rem; }
+
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.trace, .signal, .operation { display: none; }
