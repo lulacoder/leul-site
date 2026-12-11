@@ -65,5 +65,3 @@
 html:root { --font-sans: 'GC Avalance', 'Geist Variable', sans-serif; --font-display: var(--font-sans); }
 
 #education :is(h2, h3, .degree) { font-family: var(--font-display); }
-
-#top .hero-heading { font-weight: 700; }
